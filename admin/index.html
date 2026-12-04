@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="es-SV">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#0a1019">
+  <title>Administración | Armwrestling Quezaltepeque</title>
+  <link rel="icon" href="../fotos/logo1x1.webp">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/remixicon@4.9.0/fonts/remixicon.css">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body class="admin-body">
+  <main id="setup-screen" class="setup-screen" hidden>
+    <section class="setup-card">
+      <img src="../fotos/logo1x1.webp" alt="Logo de Armwrestling Quezaltepeque">
+      <p class="eyebrow">PANEL PRIVADO · CONFIGURACIÓN INICIAL</p>
+      <h1>Conecta tu proyecto</h1>
+      <p>El panel está instalado, pero todavía no tiene los datos de tu proyecto Supabase.</p>
+      <ol>
+        <li>Crea tu proyecto en Supabase.</li>
+        <li>Configura el usuario propietario y ejecuta los archivos SQL incluidos en <code>supabase/</code>.</li>
+        <li>Completa <code>supabase-config.js</code> con la URL, la clave pública y el UID del propietario.</li>
+      </ol>
+      <a class="button primary" href="../README_ADMIN.md" target="_blank" rel="noopener">Abrir guía de instalación</a>
+      <a class="text-link" href="../index.html">Volver al sitio público</a>
+    </section>
+  </main>
+
+  <main id="login-screen" class="login-screen" hidden>
+    <section class="login-card">
+      <a class="login-brand" href="../index.html"><img src="../fotos/logo1x1.webp" alt=""><span>ARMWRESTLING<small>QUEZALTEPEQUE</small></span></a>
+      <p class="eyebrow">ACCESO RESTRINGIDO</p>
+      <h1>Panel administrativo</h1>
+      <p class="muted">Inicia sesión con la cuenta propietaria del club.</p>
+      <form id="login-form" class="stack-form">
+        <label>Correo electrónico<input id="login-email" type="email" autocomplete="username" required></label>
+        <label>Contraseña<input id="login-password" type="password" autocomplete="current-password" required></label>
+        <p id="login-error" class="form-message" role="alert"></p>
+        <button class="button primary full" type="submit"><i class="ri-lock-line"></i> Iniciar sesión</button>
+      </form>
+      <form id="recovery-form" class="stack-form" hidden>
+        <p class="muted">Elige una contraseña nueva para tu cuenta propietaria.</p>
+        <label>Nueva contraseña<input id="recovery-password" type="password" autocomplete="new-password" minlength="12" required></label>
+        <label>Confirmar contraseña<input id="recovery-confirm" type="password" autocomplete="new-password" minlength="12" required></label>
+        <p id="recovery-error" class="form-message" role="alert"></p>
+        <button class="button primary full" type="submit"><i class="ri-key-2-line"></i> Guardar contraseña nueva</button>
+      </form>
+      <a class="text-link" href="../index.html">Volver al sitio público</a>
+    </section>
+  </main>
+
+  <div id="app-shell" class="app-shell" hidden>
+    <aside class="sidebar" id="sidebar">
+      <a class="sidebar-brand" href="../index.html">
+        <img src="../fotos/logo1x1.webp" alt="">
+        <span>ARMWRESTLING<small>QUEZALTEPEQUE</small></span>
+      </a>
+      <div class="sidebar-label">ADMINISTRACIÓN</div>
+      <nav class="side-nav" aria-label="Secciones administrativas">
+        <button class="nav-item active" data-view="dashboard"><i class="ri-dashboard-3-line"></i> Resumen</button>
+        <button class="nav-item" data-view="athletes"><i class="ri-team-line"></i> Atletas</button>
+        <button class="nav-item" data-view="events"><i class="ri-calendar-event-line"></i> Eventos</button>
+        <button class="nav-item" data-view="matches"><i class="ri-trophy-line"></i> Combates</button>
+        <button class="nav-item" data-view="settings"><i class="ri-settings-3-line"></i> Datos del club</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="secure-note"><i class="ri-shield-check-line"></i><span>Acceso de propietario<br><small>Permisos protegidos por RLS</small></span></div>
+        <button id="signout-button" class="nav-item signout"><i class="ri-logout-box-r-line"></i> Cerrar sesión</button>
+      </div>
+    </aside>
+
+    <div class="main-column">
+      <header class="topbar">
+        <button id="sidebar-toggle" class="icon-button mobile-only" aria-label="Abrir navegación"><i class="ri-menu-line"></i></button>
+        <div><p class="eyebrow">ARMWRESTLING QUEZALTEPEQUE</p><h1 id="page-title">Resumen</h1></div>
+        <div class="topbar-actions"><a class="button ghost" href="../index.html" target="_blank" rel="noopener"><i class="ri-external-link-line"></i><span>Ver sitio</span></a><div class="owner-pill"><span class="status-dot"></span> Propietario</div></div>
+      </header>
+      <div id="global-message" class="global-message" role="status" aria-live="polite"></div>
+      <section id="view-dashboard" class="view active"></section>
+      <section id="view-athletes" class="view"></section>
+      <section id="view-events" class="view"></section>
+      <section id="view-matches" class="view"></section>
+      <section id="view-settings" class="view"></section>
+      <footer class="admin-footer">Panel privado · Armwrestling Quezaltepeque · <span id="admin-year"></span></footer>
+    </div>
+  </div>
+
+  <script src="../supabase-config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="admin.js?v=20261203-storage-upload-insert-v2" defer></script>
+</body>
+</html>

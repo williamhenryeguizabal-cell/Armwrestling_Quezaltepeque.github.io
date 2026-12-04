@@ -18,47 +18,16 @@
     <meta property="og:type" content="website">
 
   <meta name="robots" content="index, follow">
-  <meta name="theme-color" content="#000000">
+  <meta name="theme-color" content="#07111f">
 
 
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Bebas+Neue&family=Caveat:wght@400..700&family=Montserrat:ital,wght@0,100..900;1,100..900&family=Oswald:wght@200..700&family=Teko:wght@300..700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@4.9.0/fonts/remixicon.css" rel="stylesheet">
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Montserrat:ital,wght@0,100..900;1,100..900&family=Oswald:wght@200..700&display=swap"
-    rel="stylesheet">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&family=Oswald:wght@200..700&display=swap"
-    rel="stylesheet">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap"
-    rel="stylesheet">
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Caveat:wght@400..700&family=Montserrat:ital,wght@0,100..900;1,100..900&family=Oswald:wght@200..700&display=swap"
-    rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/remixicon@4.9.0/fonts/remixicon.css" rel="stylesheet" />
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Bebas+Neue&family=Caveat:wght@400..700&family=Ceviche+One&family=Montserrat:ital,wght@0,100..900;1,100..900&family=Oswald:wght@200..700&display=swap"
-    rel="stylesheet">
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Bebas+Neue&family=Caveat:wght@400..700&family=Ceviche+One&family=Montserrat:ital,wght@0,100..900;1,100..900&family=Oswald:wght@200..700&family=Teko:wght@300..700&display=swap"
-    rel="stylesheet">
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
 
 
 
@@ -89,39 +58,28 @@
   ]
 }
   </script>
+  <link rel="stylesheet" href="aq-public.css">
 </head>
 
-<body>
-  <header>
-    <div class="container-logo"><img src="fotos/logo1x1.webp" alt="Logo de Armwrestling Quezaltepeque" class="logo"></div>
-    <div class="container-icon-menu" onclick="toggleMenu()" id="icon">
-      ☰
-    </div>
-    <div class="container-menu" id="menu">
-      <a href="index.html" class="paginas">
-        <h3>Inicio</h3>
-      </a>
-      <a href="2nosotros.html" class="paginas">
-        <h3>Nosotros</h3>
-      </a>
-      <a href="3top.html" class="paginas">
-        <h3>Top</h3>
-      </a>
-
-      <a href="4eventos.html" class="paginas">
-        <h3>Eventos</h3>
-      </a>
-
-      <a href="5contactos.html" class="paginas">
-        <h3>Contactos</h3>
-      </a>
-
-
-    </div>
-
-
-  </header>
-  <div id="overlay" class="overlay" onclick="closeMenu()"></div>
+<body data-aq-page="home">
+  <header class="site-header">
+    <a class="brand" href="index.html" aria-label="Armwrestling Quezaltepeque, inicio">
+        <img src="fotos/logo1x1.webp" alt="" class="logo" width="44" height="44">
+        <span>ARMWRESTLING<small>QUEZALTEPEQUE</small></span>
+    </a>
+    <button class="container-icon-menu" type="button" id="icon" aria-controls="menu" aria-expanded="false" aria-label="Abrir menú">
+        <span aria-hidden="true">☰</span>
+    </button>
+    <nav class="container-menu" id="menu" aria-label="Navegación principal">
+            <a href="index.html" class="paginas" aria-current="page"><h3>Inicio</h3></a>
+            <a href="2nosotros.html" class="paginas"><h3>Nosotros</h3></a>
+            <a href="3top.html" class="paginas"><h3>Ranking</h3></a>
+            <a href="4eventos.html" class="paginas"><h3>Eventos</h3></a>
+            <a href="5contactos.html" class="paginas"><h3>Contacto</h3></a>
+    </nav>
+    <a class="header-cta" href="5contactos.html">Entrenar con el club <i class="ri-arrow-up-right-line" aria-hidden="true"></i></a>
+</header>
+<div id="overlay" class="overlay" aria-hidden="true"></div>
 
   <section class="inicio fade-in">
     <div class="inicio-img">
@@ -130,8 +88,10 @@
         <p>Club de lucha de brazos en Quezaltepeque, La Libertad. Entrena armwrestling en El Salvador con enfoque en fuerza, técnica y competición.</p>
 
       </div>
-      <a href="5contactos.html" class="btn fade-in"><i class="ri-function-line"></i> Unirse al club </a>
-      <a href="2nosotros.html" class="btn2 fade-in">Conócenos <i class="ri-send-ins-line"></i></a>
+      <div class="hero-actions">
+        <a href="5contactos.html" class="btn fade-in"><i class="ri-function-line"></i> Unirse al club</a>
+        <a href="2nosotros.html" class="btn2 fade-in">Conócenos <i class="ri-send-ins-line"></i></a>
+      </div>
     </div>
 
   </section>
@@ -271,7 +231,7 @@
 
   <section class="inicio-eventos">
 
-    <h2>Próximos eventos</h2>
+    <h2>Último evento</h2>
     <div class="container-eventos">
 
 
@@ -288,7 +248,7 @@
         </div>
 
         <div class="evento-texto">
-          <h2>Vendettas(Finalizado)</h2>
+          <h2>Vendettas <span class="event-status">Finalizado</span></h2>
           <p>Los atetlas buscan subir o entrar al ranking. </p>
           <p><span><i class="ri-map-pin-line"></i></span> Quezaltepeque, La Libertad <br> <span><i
                 class="ri-time-line"></i></span> 1:00 PM.</p>
@@ -332,8 +292,8 @@
       <h3><i class="ri-map-pin-line"></i> Quezaltepeque, La Libertad</h3>
       <p>Parque Central Norberto Moran, Quezaltepeque</p>
       <h3><i class="ri-time-line"></i> Horarios de entrenamientos</h3>
-      <p>Domingos de 1:00 PM - 4:00 PM <br>
-        (Con un patron quincenal, aunque pueden surgir ajustes)</p>
+      <p>Domingos, 1:00 PM – 4:00 PM <br>
+        (Calendario quincenal sujeto a cambios; confirma antes de asistir)</p>
     </div>
 
     <div id="mapa" class="fade-in"></div>
@@ -360,11 +320,11 @@
         <h3>SÍGUENOS</h3>
         <div class="social-icons fade-in">
 
-          <a class="instagram" href="https://www.instagram.com/armwrestling_quezaltepeque/" target="_blank">
+          <a class="instagram" href="https://www.instagram.com/armwrestling_quezaltepeque/" target="_blank" rel="noopener noreferrer">
             <i class="ri-instagram-line"></i>
           </a>
 
-          <a class="tiktok" href="https://www.tiktok.com/@armwrestling.quez?lang=es-419" target="_blank">
+          <a class="tiktok" href="https://www.tiktok.com/@armwrestling.quez?lang=es-419" target="_blank" rel="noopener noreferrer">
             <i class="ri-tiktok-fill"></i>
           </a>
 
@@ -380,7 +340,7 @@
 
 
   <footer>
-    <p>© Level Up Sites X Armwrestling Quezaltepeque | Todos los derechos reservados</p>
+    <p>© <span class="current-year">2026</span> Armwrestling Quezaltepeque · Sitio desarrollado por Level Up Sites</p>
   </footer>
 
 
@@ -399,7 +359,11 @@
       .bindPopup('Aquí entrenamos')
       .openPopup();
   </script>
-  <script src="index.js"></script>
+  <script src="index.js" defer></script>
+
+    <script src="supabase-config.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="aq-public.js?v=20261204-mobile-history-header-v7" defer></script>
 </body>
 
 </html>

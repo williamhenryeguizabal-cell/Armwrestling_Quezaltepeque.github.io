@@ -1,0 +1,164 @@
+/* Live athlete profiles and event archive */
+:root{--aq-blue:#4da3f5;--aq-blue-bright:#69b8ff;--aq-blue-soft:rgba(77,163,245,.13);--aq-panel:#101a28;--aq-panel-raised:#172538;}
+.aq-profile-live,.aq-events-live{max-width:1180px;margin:calc(var(--header-height, 78px) + 24px) auto 70px;padding:0 24px;color:#eef2f7;font-family:Montserrat,Arial,sans-serif;box-sizing:border-box}
+.aq-profile-head{display:grid;grid-template-columns:1.2fr .8fr;gap:34px;align-items:center;padding:42px;border:1px solid #263b52;border-radius:22px;background:linear-gradient(120deg,#101d2c,#172b42);overflow:hidden}
+.aq-eyebrow{display:inline-block;color:var(--aq-blue-bright);font-size:11px;font-weight:800;letter-spacing:1.6px}
+.aq-profile-copy h1,.aq-events-title h1{font-family:Oswald,Arial,sans-serif;font-size:clamp(38px,6vw,66px);line-height:1;margin:12px 0;color:#fff}
+.aq-profile-copy>p,.aq-events-title>p{color:#aeb9c8;line-height:1.7}
+.aq-profile-photo{display:block;width:100%;height:420px;max-height:420px;object-fit:contain;object-position:center;background:#0b1422;border-radius:16px;border:1px solid #354b63}
+.aq-profile-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:28px}
+.aq-profile-grid>div{background:rgba(255,255,255,.055);padding:14px;border-radius:11px}
+.aq-profile-grid small{display:block;color:#9caec1;font-size:9px;letter-spacing:1px}
+.aq-profile-grid strong{display:block;margin-top:6px;font:600 26px Oswald,sans-serif;color:white}
+.aq-profile-body{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:18px}
+.aq-profile-card{padding:24px;border:1px solid #263b52;border-radius:16px;background:#101a28}
+.aq-profile-card:last-child{grid-column:1/-1}
+.aq-profile-card h2{font:600 23px Oswald,sans-serif;margin:0 0 20px;color:white}
+.aq-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.aq-facts>div{padding:12px;background:#172538;border-radius:9px}
+.aq-facts span{display:block;color:#9baabe;font-size:11px}
+.aq-facts strong{display:block;color:#fff;margin-top:4px;font-size:14px}
+.aq-bio,.aq-achievements p{color:#b8c4d4;font-size:13px;line-height:1.7}
+.aq-achievements{margin-top:16px;padding-top:14px;border-top:1px solid #28394c}
+.aq-achievements h3{font:600 17px Oswald,sans-serif;margin:0 0 8px}
+.aq-stat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.aq-stat{background:#172538;padding:13px;border-radius:10px}
+.aq-stat span{display:block;color:#a8b7c9;font-size:11px}
+.aq-stat strong{display:block;font:600 27px Oswald,sans-serif;color:white;margin:4px 0 9px}
+.aq-stat strong small{font:400 12px 'Montserrat',sans-serif;color:#9aabbe}
+.aq-meter{height:5px;background:#2b3b50;border-radius:10px;overflow:hidden}
+.aq-meter i{display:block;height:100%;background:linear-gradient(90deg,#2778c8,#66b7ff);border-radius:10px}
+.aq-disclaimer{color:#75879d;font-size:10px;margin:14px 0 0}
+.aq-history-wrap{overflow:auto}
+.aq-profile-card table{width:100%;border-collapse:collapse;min-width:520px}
+.aq-profile-card th,.aq-profile-card td{padding:12px 10px;text-align:left;border-bottom:1px solid #263b52;font-size:12px}
+.aq-profile-card th{color:#91a3b9;font-size:10px;text-transform:uppercase;letter-spacing:1px}
+.aq-profile-card td{color:#d8e0e9}
+.aq-profile-card .win{color:#74d6a2}
+.aq-profile-card .loss{color:#9db9d5}
+.aq-empty{font-size:13px;color:#9baabe}
+.aq-events-title{text-align:center;margin:0 auto 28px;max-width:740px}
+.aq-events-title h1{font-size:clamp(40px,6vw,62px)}
+.aq-event-card{margin:18px 0;padding:24px;border:1px solid #263b52;border-radius:18px;background:linear-gradient(145deg,#101a28,#0d1826);box-shadow:0 15px 35px rgba(0,0,0,.15)}
+.aq-event-main{display:grid;grid-template-columns:190px minmax(0,1fr);gap:22px;align-items:center}
+.aq-event-main.no-cover{grid-template-columns:minmax(0,1fr)}
+.aq-event-cover{width:100%;height:165px;object-fit:cover;border-radius:12px;border:1px solid #30465e}
+.aq-event-state{display:inline-flex;padding:5px 10px;border-radius:20px;background:rgba(77,163,245,.13);color:#8fcaff;font-size:10px;font-weight:800;letter-spacing:.5px}
+.aq-event-state.completed{background:rgba(80,197,139,.13);color:#8ce0b1}
+.aq-event-state.cancelled{background:rgba(148,163,184,.14);color:#b9c7d7}
+.aq-event-kind{display:inline-flex;margin-left:7px;padding:5px 10px;border-radius:20px;background:#172b42;color:#90bde8;font-size:9px;font-weight:800;letter-spacing:.7px}
+.aq-event-card h2{font:600 30px Oswald,sans-serif;color:white;margin:8px 0}
+.aq-event-card p{font-size:12px;line-height:1.6;color:#aebacc}
+.aq-event-date{color:#7dbdff!important;font-weight:700}
+.aq-event-meta{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;color:#c7d2df;font-size:11px}
+.aq-event-meta i{color:#70b8ff;margin-right:5px}
+.aq-event-matches,.aq-tournament-roster{border-top:1px solid #283d54;margin-top:20px;padding-top:17px}
+.aq-match-section-heading,.aq-tournament-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.aq-event-matches h3,.aq-tournament-heading h3{font:600 19px Oswald,sans-serif;margin:0;color:#fff}
+.aq-match-section-heading>span,.aq-draw-status{font-size:10px;color:#9fc8ee;background:#172b42;border:1px solid #284766;border-radius:20px;padding:5px 9px}
+.aq-draw-status.is-drawn{color:#8ce0b1;background:rgba(80,197,139,.1);border-color:rgba(80,197,139,.25)}
+.aq-match-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.aq-match{min-width:0;padding:15px 14px 12px;background:linear-gradient(145deg,#192b40,#142236);border:1px solid #263e58;border-radius:13px;text-align:center;transition:border-color .2s,transform .2s}
+.aq-match:hover{border-color:#4b91ce;transform:translateY(-2px)}
+.aq-match-fighters{display:grid;grid-template-columns:minmax(0,1fr) 38px minmax(0,1fr);align-items:center;gap:7px}
+.aq-fighter{min-width:0;display:flex;flex-direction:column;align-items:center;gap:5px;color:#fff;text-align:center;text-decoration:none}
+.aq-fighter img{width:78px;height:78px;object-fit:cover;object-position:center top;border-radius:50%;background:#0a1625;border:2px solid #3a6288;box-shadow:0 5px 18px rgba(0,0,0,.22)}
+.aq-fighter strong{display:block;max-width:100%;font:600 15px Oswald,sans-serif;overflow-wrap:anywhere}
+.aq-fighter small{display:block;color:#8bb9e3;font-size:9px;font-weight:800;letter-spacing:.6px}
+.aq-fighter:hover strong{color:#85c5ff}
+.aq-vs{font:600 15px Oswald,sans-serif;color:#72baff;letter-spacing:1px}
+.aq-match footer{margin-top:12px;padding-top:9px;border-top:1px solid #2c4057;color:#aebfd2;font-size:10px;text-align:center}
+.aq-tournament-heading{margin-bottom:16px}
+.aq-tournament-people{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.aq-tournament-person{min-width:0;display:flex;align-items:center;gap:9px;padding:9px 10px;border:1px solid #283f58;border-radius:10px;background:#142338;color:#e6edf6;font-size:11px}
+.aq-tournament-person img{width:36px;height:36px;flex:0 0 36px;object-fit:cover;object-position:top center;border-radius:50%;background:#0b1522}
+.aq-tournament-person span{min-width:0;overflow-wrap:anywhere;font-weight:700}
+.aq-tournament-person small{display:block;color:#8fcaff;font-size:8px;line-height:1.3}
+.aq-draw-note{margin:13px 0 0!important;padding:11px 13px;border-radius:9px;background:rgba(77,163,245,.08);color:#a8c9e8!important;text-align:center}
+.aq-tournament-round{margin-top:17px}
+.aq-tournament-round h4,.aq-byes h4{margin:0 0 10px;color:#9bcaff;font:600 14px Oswald,sans-serif;letter-spacing:.4px}
+.aq-byes{margin:10px 0 18px;padding:13px;border:1px solid #2a4663;background:#12243a;border-radius:12px}
+.aq-bye-card{display:flex;align-items:center;gap:10px;padding:7px 0}
+.aq-bye-card img{width:42px;height:42px;object-fit:cover;border-radius:50%;border:1px solid #3d6d99}
+.aq-bye-card strong,.aq-bye-card small{display:block}
+.aq-bye-card strong{font-size:12px;color:#fff}
+.aq-bye-card small{font-size:10px;color:#9bcaff;margin-top:3px}
+.aq-participant-details{margin-top:18px;border-top:1px solid #283d54;padding-top:13px}
+.aq-participant-details summary{cursor:pointer;color:#9fc8ee;font-size:11px;font-weight:700}
+.aq-participant-details .aq-tournament-people{margin-top:12px}
+.aq-profile-live[hidden],.aq-events-live[hidden]{display:none}
+@media(max-width:760px){
+ .aq-profile-live,.aq-events-live{width:100%;padding:0 14px;margin:calc(var(--header-height, 72px) + 20px) auto 45px}
+ .aq-profile-head{grid-template-columns:1fr;padding:22px;gap:20px}
+ .aq-profile-photo{height:320px;max-height:320px;grid-row:1}
+ .aq-profile-grid{gap:7px}.aq-profile-grid>div{padding:10px}.aq-profile-grid strong{font-size:22px}
+ .aq-profile-body{grid-template-columns:minmax(0,1fr);gap:12px}.aq-profile-card{box-sizing:border-box;min-width:0;width:100%;padding:18px}.aq-profile-card:last-child{grid-column:auto}
+ .aq-history-wrap{width:100%;min-width:0;overflow:visible}
+ .aq-profile-card table{display:block;width:100%;min-width:0;border-collapse:separate;border-spacing:0}
+ .aq-profile-card thead{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+ .aq-profile-card tbody{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;width:100%}
+ .aq-profile-card .aq-history-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));min-width:0;overflow:hidden;border:1px solid #263b52;border-radius:10px;background:#142338}
+ .aq-profile-card .aq-history-row td{display:block;min-width:0;padding:10px;border:0;font-size:12px;line-height:1.4;overflow-wrap:anywhere;word-break:normal}
+ .aq-profile-card .aq-history-row td::before{content:attr(data-label);display:block;margin-bottom:4px;color:#91a9c4;font-size:9px;font-weight:800;letter-spacing:.7px;text-transform:uppercase}
+ .aq-profile-card .aq-history-row td:first-child{grid-column:1/-1;border-bottom:1px solid #263b52;color:#fff;font-weight:700}
+ .aq-profile-card .aq-history-row td:last-child{grid-column:1/-1;border-top:1px solid rgba(38,59,82,.65)}
+ .aq-event-main{grid-template-columns:1fr;gap:12px}.aq-event-cover{height:190px}.aq-event-card{padding:16px}
+ .aq-match-grid{grid-template-columns:1fr}.aq-match{padding:13px}.aq-match-fighters{grid-template-columns:minmax(0,1fr) 32px minmax(0,1fr)}
+ .aq-fighter img{width:70px;height:70px}.aq-tournament-people{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:420px){.aq-tournament-people{grid-template-columns:1fr}.aq-fighter img{width:64px;height:64px}.aq-event-card h2{font-size:26px}}
+@media(min-width:761px){.aq-match-grid>.aq-match:last-child:nth-child(odd){grid-column:1/-1;width:calc((100% - 12px)/2);justify-self:center}}
+
+/* Double-elimination bracket shown on the public events page */
+.aq-bracket-round{margin-top:19px;padding-top:15px;border-top:1px solid #283d54}
+.aq-bracket-round h4{margin:0 0 11px;color:#9bcaff;font:600 16px Oswald,sans-serif}
+.aq-bracket-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:11px;align-items:start}
+.aq-bracket-card{min-width:0;padding:12px;border:1px solid #2a4059;border-radius:12px;background:linear-gradient(145deg,#192b40,#132236)}
+.aq-bracket-card.completed{border-color:rgba(80,197,139,.34)}
+.aq-bracket-card.bye{border-color:rgba(77,163,245,.36)}
+.aq-bracket-card-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:9px;color:#e5eef8;font-size:10px}
+.aq-bracket-card-head span{color:#8fcaff;font-size:8px;font-weight:800;letter-spacing:.6px}
+.aq-bracket-pair{display:grid;grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr);gap:5px;align-items:center}
+.aq-bracket-pair>span{font:700 11px Oswald,sans-serif;color:#72baff;text-align:center}
+.aq-bracket-fighter{display:flex;align-items:center;gap:7px;min-width:0;min-height:55px;padding:7px;border:1px solid #2b4059;border-radius:8px;background:#0d1928;color:#fff;text-decoration:none}
+.aq-bracket-fighter img{width:36px;height:36px;flex:0 0 36px;object-fit:cover;object-position:center top;border-radius:50%;background:#091321}
+.aq-bracket-fighter span{display:block;min-width:0}
+.aq-bracket-fighter strong{display:block;font-size:10px;line-height:1.25;overflow-wrap:anywhere}
+.aq-bracket-fighter small{display:block;color:#8fcaff;font-size:8px;margin-top:3px}
+.aq-bracket-fighter.is-pending{align-items:flex-start;flex-direction:column;justify-content:center;border-style:dashed;background:#101e2e}
+.aq-bracket-fighter.is-pending .aq-bracket-placeholder{font-size:10px;font-weight:800;color:#b7c6d8}
+.aq-bracket-fighter.is-pending small{color:#819dbb;font-size:8px;line-height:1.35;overflow-wrap:anywhere}
+.aq-bracket-card footer{padding-top:9px;margin-top:9px;border-top:1px solid #2b4059;color:#afc0d2;text-align:center;font-size:10px;line-height:1.45}
+.aq-bracket-card footer strong{color:#8fe0b5}
+.aq-bracket-card footer.is-bye{color:#9bcaff}
+.aq-bracket-card footer.is-conditional{color:#8fb9e5}
+@media(max-width:760px){
+ .aq-bracket-grid{grid-template-columns:minmax(0,1fr);gap:10px}
+ .aq-bracket-round{min-width:0;margin-top:16px;padding-top:13px}
+ .aq-bracket-card{box-sizing:border-box;width:100%;min-width:0;padding:11px}
+ .aq-bracket-pair{grid-template-columns:minmax(0,1fr) 18px minmax(0,1fr);gap:4px}
+ .aq-bracket-fighter{box-sizing:border-box;min-width:0;padding:6px;gap:5px}
+ .aq-bracket-fighter img{width:30px;height:30px;flex-basis:30px}
+ .aq-bracket-fighter strong{font-size:9px}
+ .aq-bracket-fighter small{font-size:7px}
+}
+@media(max-width:360px){
+ .aq-bracket-pair{grid-template-columns:minmax(0,1fr) 16px minmax(0,1fr)}
+ .aq-bracket-fighter{flex-direction:column;align-items:flex-start}
+ .aq-bracket-fighter img{width:28px;height:28px;flex-basis:28px}
+}
+
+/* Perfil: raíz persistente, nunca dependiente de animaciones ni del historial. */
+#aq-profile-live.aq-profile-live{display:block!important;visibility:visible!important;opacity:1!important;transform:none!important;min-height:220px;position:relative;z-index:1}
+#aq-profile-live.aq-profile-live[hidden]{display:block!important}
+.aq-profile-warning{padding:12px 15px;margin:0 0 16px;border:1px solid #b7791f;border-radius:10px;background:#3a2b12;color:#ffe2a8;font-size:13px;line-height:1.5}
+
+/* Mobile fixes: vendetta history becomes readable cards and live content clears the fixed header. */
+@media(max-width:760px){
+  #aq-profile-live.aq-profile-live,
+  #aq-events-live.aq-events-live{
+    margin-top:calc(var(--header-height,72px) + 20px);
+    width:100%;
+    max-width:100%;
+  }
+}

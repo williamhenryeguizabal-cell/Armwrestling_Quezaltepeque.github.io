@@ -19,88 +19,41 @@
     <meta property="og:type" content="website">
 
     <meta name="robots" content="index, follow">
-    <meta name="theme-color" content="#000000">
+    <meta name="theme-color" content="#07111f">
 
 
     <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Bebas+Neue&family=Caveat:wght@400..700&family=Montserrat:ital,wght@0,100..900;1,100..900&family=Oswald:wght@200..700&family=Teko:wght@300..700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@4.9.0/fonts/remixicon.css" rel="stylesheet">
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Montserrat:ital,wght@0,100..900;1,100..900&family=Oswald:wght@200..700&display=swap"
-        rel="stylesheet">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&family=Oswald:wght@200..700&display=swap"
-        rel="stylesheet">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap"
-        rel="stylesheet">
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Caveat:wght@400..700&family=Montserrat:ital,wght@0,100..900;1,100..900&family=Oswald:wght@200..700&display=swap"
-        rel="stylesheet">
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Caveat:wght@400..700&family=Ceviche+One&family=Montserrat:ital,wght@0,100..900;1,100..900&family=Oswald:wght@200..700&display=swap"
-        rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.9.0/fonts/remixicon.css" rel="stylesheet" />
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Bebas+Neue&family=Caveat:wght@400..700&family=Ceviche+One&family=Montserrat:ital,wght@0,100..900;1,100..900&family=Oswald:wght@200..700&display=swap"
-        rel="stylesheet">
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Bebas+Neue&family=Caveat:wght@400..700&family=Ceviche+One&family=Montserrat:ital,wght@0,100..900;1,100..900&family=Oswald:wght@200..700&family=Teko:wght@300..700&display=swap"
-        rel="stylesheet">
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
 
 
 
     <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="aq-public.css">
 </head>
 
 <body>
-    <header>
-        <div class="container-logo"><img src="fotos/logo1x1.webp" alt="Logo de Armwrestling Quezaltepeque" class="logo"></div>
-        <div class="container-icon-menu" onclick="toggleMenu()" id="icon">
-            ☰
-        </div>
-        <div class="container-menu" id="menu">
-            <a href="index.html" class="paginas">
-                <h3>Inicio</h3>
-            </a>
-            <a href="2nosotros.html" class="paginas">
-                <h3>Nosotros</h3>
-            </a>
-            <a href="3top.html" class="paginas">
-                <h3>Top</h3>
-            </a>
-            <a href="4eventos.html" class="paginas">
-                <h3>Eventos</h3>
-            </a>
-            <a href="5contactos.html" class="paginas">
-                <h3>Contactos</h3>
-            </a>
-
-
-        </div>
-
-
-    </header>
-    <div id="overlay" class="overlay" onclick="closeMenu()"></div>
+    <header class="site-header">
+    <a class="brand" href="index.html" aria-label="Armwrestling Quezaltepeque, inicio">
+        <img src="fotos/logo1x1.webp" alt="" class="logo" width="44" height="44">
+        <span>ARMWRESTLING<small>QUEZALTEPEQUE</small></span>
+    </a>
+    <button class="container-icon-menu" type="button" id="icon" aria-controls="menu" aria-expanded="false" aria-label="Abrir menú">
+        <span aria-hidden="true">☰</span>
+    </button>
+    <nav class="container-menu" id="menu" aria-label="Navegación principal">
+            <a href="index.html" class="paginas"><h3>Inicio</h3></a>
+            <a href="2nosotros.html" class="paginas"><h3>Nosotros</h3></a>
+            <a href="3top.html" class="paginas" aria-current="page"><h3>Ranking</h3></a>
+            <a href="4eventos.html" class="paginas"><h3>Eventos</h3></a>
+            <a href="5contactos.html" class="paginas"><h3>Contacto</h3></a>
+    </nav>
+    <a class="header-cta" href="5contactos.html">Entrenar con el club <i class="ri-arrow-up-right-line" aria-hidden="true"></i></a>
+</header>
+<div id="overlay" class="overlay" aria-hidden="true"></div>
 
     <section class="top-inicio">
 
@@ -129,7 +82,14 @@
     </section>
 
     <section class="inicio-tops" id="top">
-
+        <div class="ranking-tools">
+            <label for="athlete-search">Buscar atleta</label>
+            <div class="ranking-search-wrap">
+                <i class="ri-search-line" aria-hidden="true"></i>
+                <input id="athlete-search" type="search" placeholder="Escribe un nombre..." autocomplete="off">
+            </div>
+            <p id="ranking-count" class="ranking-count" aria-live="polite">10 atletas en el ranking</p>
+        </div>
 
         <div class="container-tops">
 
@@ -341,7 +301,11 @@
 
 
 
-    <script src="index.js"></script>
+    <script src="index.js" defer></script>
+
+    <script src="supabase-config.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="aq-public.js?v=20261204-mobile-history-header-v7" defer></script>
 </body>
 
 </html>
