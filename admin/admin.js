@@ -24,6 +24,8 @@
   const toSlug = (value) => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
     .toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   const numericOrNull = (value) => value === '' || value === null || value === undefined ? null : Number(value);
+  const rankForHand = (athlete, hand = 'right') => hand === 'left' ? athlete.ranking_position_left : athlete.ranking_position;
+  const handLabel = (hand) => hand === 'left' ? 'Mano izquierda' : 'Mano derecha';
   const dateLabel = (value) => value ? new Date(`${value}T12:00:00`).toLocaleDateString('es-SV', { day: '2-digit', month: 'short', year: 'numeric' }) : '—';
   const timeLabel = (value) => value ? value.slice(0, 5) : '';
   const photoURL = (path) => {
@@ -124,7 +126,7 @@
 
   async function renderDashboard() {
     await refreshBaseData();
-    const ranked = state.athletes.filter((athlete) => athlete.is_active && athlete.ranking_position !== null).length;
+    const ranked = state.athletes.filter((athlete) => athlete.is_active && (Number(athlete.ranking_position) > 0 || Number(athlete.ranking_position_left) > 0)).length;
     const upcoming = state.events.filter((event) => event.status === 'upcoming').length;
     const completed = state.events.filter((event) => event.status === 'completed').length;
     const recent = state.matches.slice(0, 6);
@@ -158,7 +160,7 @@
   }
 
   function athleteRow(athlete) {
-    const rank = athlete.ranking_position ? `#${athlete.ranking_position}` : '—';
+    const rank = `D: ${athlete.ranking_position ? `#${athlete.ranking_position}` : '—'} · I: ${athlete.ranking_position_left ? `#${athlete.ranking_position_left}` : '—'}`;
     return `<tr>
       <td><div class="athlete-cell"><img class="avatar" src="${escapeHTML(photoURL(athlete.photo_url))}" alt="" onerror="this.src='../fotos/logo1x1.webp'"><div><strong>${escapeHTML(athlete.full_name)}</strong><div class="muted">${escapeHTML(athlete.slug)}</div></div></div></td>
       <td><span class="rank-chip">${rank}</span></td><td>${athlete.weight_kg ?? '—'} kg</td>
@@ -174,7 +176,8 @@
         <div class="form-grid">
           <label class="field full-span">Nombre completo<input id="athlete-name" maxlength="80" required placeholder="Nombre del atleta"></label>
           <label class="field">Identificador (slug)<input id="athlete-slug" maxlength="60" required placeholder="nombre-atleta"><span class="hint">Se crea automáticamente y no cambia después.</span></label>
-          <label class="field">Posición en ranking<input id="athlete-rank" type="number" min="1" step="1" placeholder="Sin ranking"></label>
+          <label class="field">TOP · Mano derecha<input id="athlete-rank" type="number" min="1" step="1" placeholder="Sin TOP derecho"></label>
+          <label class="field">TOP · Mano izquierda<input id="athlete-rank-left" type="number" min="1" step="1" placeholder="Sin TOP izquierdo"></label>
           <label class="field">Peso (kg)<input id="athlete-weight" type="number" min="1" max="300" step="0.1"></label>
           <label class="field">Altura (cm)<input id="athlete-height" type="number" min="50" max="250" step="0.1"></label>
           <label class="field">Edad<input id="athlete-age" type="number" min="1" max="100"></label>
@@ -198,9 +201,9 @@
 
   async function renderAthletes() {
     await refreshBaseData();
-    $('#view-athletes').innerHTML = `<div class="content-heading"><div><h2 class="section-title">Directorio de atletas</h2><p>Administra ranking, perfiles, fotografías y datos deportivos.</p></div><button id="new-athlete" class="button primary"><i class="ri-add-line"></i> Nuevo atleta</button></div>
+    $('#view-athletes').innerHTML = `<div class="content-heading"><div><h2 class="section-title">Directorio de atletas</h2><p>Administra los TOP independientes de mano derecha e izquierda, perfiles, fotografías y datos deportivos.</p></div><button id="new-athlete" class="button primary"><i class="ri-add-line"></i> Nuevo atleta</button></div>
       <div class="management-layout"><section class="panel-card"><div class="panel-heading"><h3>Atletas registrados (${state.athletes.length})</h3><input id="athlete-filter" placeholder="Buscar atleta…" aria-label="Buscar atleta" style="max-width:190px;padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:#0c1521;color:var(--text)"></div>
-      <div class="table-wrap"><table><thead><tr><th>Atleta</th><th>Posición</th><th>Peso</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="athlete-table">${state.athletes.length?state.athletes.map(athleteRow).join(''):`<tr><td colspan="5"><div class="empty-state">No hay atletas.</div></td></tr>`}</tbody></table></div>
+      <div class="table-wrap"><table><thead><tr><th>Atleta</th><th>TOP derecha / izquierda</th><th>Peso</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="athlete-table">${state.athletes.length?state.athletes.map(athleteRow).join(''):`<tr><td colspan="5"><div class="empty-state">No hay atletas.</div></td></tr>`}</tbody></table></div>
       <div class="help-note">El récord de victorias y derrotas no se modifica aquí: se calcula automáticamente a partir de los combates registrados.</div></section>${athleteFormHTML()}</div>`;
     $('#new-athlete').addEventListener('click', () => resetAthleteForm());
     $('#athlete-reset').addEventListener('click', resetAthleteForm);
@@ -218,6 +221,7 @@
 
   function resetAthleteForm() {
     $('#athlete-form').reset();
+    $('#athlete-rank-left').value = '';
     $('#athlete-id').value = '';
     $('#athlete-slug').disabled = false;
     $('#athlete-form-title').textContent = 'Nuevo atleta';
@@ -237,6 +241,7 @@
     $('#athlete-slug').value = a.slug;
     $('#athlete-slug').disabled = true;
     $('#athlete-rank').value = a.ranking_position ?? '';
+    $('#athlete-rank-left').value = a.ranking_position_left ?? '';
     $('#athlete-weight').value = a.weight_kg ?? '';
     $('#athlete-height').value = a.height_cm ?? '';
     $('#athlete-age').value = a.age ?? '';
@@ -305,6 +310,7 @@
       const payload = {
         full_name: $('#athlete-name').value.trim(), slug,
         ranking_position: numericOrNull($('#athlete-rank').value),
+        ranking_position_left: numericOrNull($('#athlete-rank-left').value),
         weight_kg: numericOrNull($('#athlete-weight').value),
         height_cm: numericOrNull($('#athlete-height').value), age: numericOrNull($('#athlete-age').value),
         style: $('#athlete-style').value.trim(), dominant_hand: $('#athlete-hand').value,
@@ -348,7 +354,7 @@
 
   function eventFormHTML() {
     const participantOptions = state.athletes.filter(a => a.is_active && a.is_published).map(a => `
-      <label class="tournament-option"><input type="checkbox" value="${a.id}"><img src="${escapeHTML(photoURL(a.photo_url))}" alt=""><span>${escapeHTML(a.full_name)}${a.ranking_position ? `<small>TOP ${a.ranking_position}</small>` : ''}</span></label>`).join('');
+      <label class="tournament-option"><input type="checkbox" value="${a.id}"><img src="${escapeHTML(photoURL(a.photo_url))}" alt=""><span>${escapeHTML(a.full_name)}<small data-hand-rank="${a.id}">TOP ${a.ranking_position || '—'}</small></span></label>`).join('');
     return `<section class="form-card"><h3 id="event-form-title">Nuevo evento</h3><p class="form-intro">Las vendettas llevan combates definidos. Los torneos usan doble eliminación: cada atleta queda eliminado tras dos derrotas.</p>
       <form id="event-form"><input type="hidden" id="event-id"><div class="form-grid">
         <label class="field full-span">Nombre del evento<input id="event-title" maxlength="100" required placeholder="Vendettas de noviembre"></label>
@@ -359,6 +365,7 @@
         <label class="field full-span">Lugar<input id="event-location" maxlength="140" placeholder="Parque Central Norberto Morán"></label>
         <label class="field full-span">Detalle de ubicación<input id="event-location-detail" maxlength="180" placeholder="Quezaltepeque, La Libertad, El Salvador"></label>
         <label class="field full-span">Tipo de evento<select id="event-type"><option value="vendetta">Vendetta / jornada con combates definidos</option><option value="tournament">Torneo · Doble eliminación</option></select></label>
+        <label class="field" id="event-hand-wrap">Mano del torneo<select id="event-hand"><option value="right">Mano derecha</option><option value="left">Mano izquierda</option></select><span class="hint">El cuadro completo se disputará con esta mano.</span></label>
         <label class="field full-span">Descripción del formato<input id="event-format" maxlength="140" value="Vendettas individuales · 1 vs 1"></label>
         <label class="field">Estado<select id="event-status"><option value="upcoming">Próximo</option><option value="completed">Finalizado</option><option value="cancelled">Cancelado</option></select></label>
         <label class="field">Imagen de portada<input id="event-cover" type="file" accept="image/jpeg,image/png,image/webp"><span class="hint">Opcional · máximo 8 MB.</span></label>
@@ -379,7 +386,7 @@
 
   async function renderEvents() {
     await refreshBaseData();
-    const rows = state.events.map(event => `<tr><td><strong>${escapeHTML(event.title)}</strong><div class="muted">${escapeHTML(event.slug)}</div></td><td>${dateLabel(event.event_date)}</td><td>${event.event_type === 'tournament' ? '<span class="status-chip info">Torneo</span>' : '<span class="status-chip">Vendetta</span>'}</td><td>${eventStatusChip(event.status)}</td><td>${event.is_published?'Público':'Borrador'}</td><td><div class="row-actions"><button class="icon-action" data-edit-event="${event.id}" aria-label="Editar evento"><i class="ri-edit-line"></i></button>${event.event_type === 'tournament' ? `<button class="icon-action" data-manage-tournament="${event.id}" aria-label="Gestionar participantes y sorteo"><i class="ri-shuffle-line"></i></button>` : ''}<button class="icon-action delete" data-delete-event="${event.id}" aria-label="Eliminar evento"><i class="ri-delete-bin-line"></i></button></div></td></tr>`).join('');
+    const rows = state.events.map(event => `<tr><td><strong>${escapeHTML(event.title)}</strong><div class="muted">${escapeHTML(event.slug)}</div></td><td>${dateLabel(event.event_date)}</td><td>${event.event_type === 'tournament' ? `<span class="status-chip info">Torneo · ${event.competition_hand === 'left' ? 'Izquierda' : 'Derecha'}</span>` : '<span class="status-chip">Vendetta</span>'}</td><td>${eventStatusChip(event.status)}</td><td>${event.is_published?'Público':'Borrador'}</td><td><div class="row-actions"><button class="icon-action" data-edit-event="${event.id}" aria-label="Editar evento"><i class="ri-edit-line"></i></button>${event.event_type === 'tournament' ? `<button class="icon-action" data-manage-tournament="${event.id}" aria-label="Gestionar participantes y sorteo"><i class="ri-shuffle-line"></i></button>` : ''}<button class="icon-action delete" data-delete-event="${event.id}" aria-label="Eliminar evento"><i class="ri-delete-bin-line"></i></button></div></td></tr>`).join('');
     $('#view-events').innerHTML = `<div class="content-heading"><div><h2 class="section-title">Calendario de eventos</h2><p>Las vendettas usan combates registrados; los torneos avanzan por las llaves de ganadores y perdedores.</p></div><button id="new-event" class="button primary"><i class="ri-add-line"></i> Nuevo evento</button></div>
       <div class="management-layout"><section class="panel-card"><div class="panel-heading"><h3>Eventos registrados (${state.events.length})</h3></div><div class="table-wrap"><table><thead><tr><th>Evento</th><th>Fecha</th><th>Formato</th><th>Estado</th><th>Visibilidad</th><th>Acciones</th></tr></thead><tbody>${rows || `<tr><td colspan="6"><div class="empty-state">Todavía no hay eventos.</div></td></tr>`}</tbody></table></div><div class="help-note">En los torneos nuevos, el cuadro completo se genera automáticamente. Solo tendrás que elegir el ganador de cada combate; el sistema crea los siguientes enfrentamientos.</div></section>${eventFormHTML()}</div>`;
     $('#new-event').addEventListener('click', resetEventForm);
@@ -391,6 +398,7 @@
       if ($('#event-type').value === 'vendetta') format.value = 'Vendettas individuales · 1 vs 1';
       updateTournamentTools();
     });
+    $('#event-hand').addEventListener('change', refreshTournamentParticipantRankLabels);
     $$('#view-events [data-edit-event]').forEach(button => button.addEventListener('click', () => editEvent(button.dataset.editEvent)));
     $$('#view-events [data-manage-tournament]').forEach(button => button.addEventListener('click', () => editEvent(button.dataset.manageTournament)));
     $$('#view-events [data-delete-event]').forEach(button => button.addEventListener('click', () => deleteEvent(button.dataset.deleteEvent)));
@@ -405,12 +413,23 @@
     if (!tools) return;
     const tournament = $('#event-type').value === 'tournament';
     tools.hidden = !tournament;
+    const handWrap = $('#event-hand-wrap');
+    if (handWrap) handWrap.hidden = !tournament;
+    refreshTournamentParticipantRankLabels();
     const hasId = Boolean($('#event-id').value);
     $('#tournament-create-note').hidden = hasId;
     $('#tournament-entries').hidden = !hasId;
     $('#save-tournament-entries').hidden = !hasId;
     $('#run-tournament-draw').hidden = !hasId;
     $('#tournament-bracket-workspace').hidden = !hasId;
+  }
+
+  function refreshTournamentParticipantRankLabels() {
+    const hand = $('#event-hand')?.value === 'left' ? 'left' : 'right';
+    state.athletes.forEach(athlete => {
+      const node = $(`[data-hand-rank="${athlete.id}"]`);
+      if (node) { const rank = rankForHand(athlete, hand); node.textContent = rank ? `TOP ${rank}` : 'SIN TOP'; }
+    });
   }
 
   async function loadTournamentParticipants(event) {
@@ -455,6 +474,8 @@
     $('#event-status').value = 'upcoming';
     $('#event-type').value = 'vendetta';
     $('#event-format').value = 'Vendettas individuales · 1 vs 1';
+    $('#event-hand').value = 'right';
+    $('#event-hand').disabled = false;
     $('#tournament-bracket-workspace').innerHTML = '';
     $('#event-published').checked = true;
     state.editingEvent = null;
@@ -477,6 +498,8 @@
     $('#event-location-detail').value = e.location_detail || '';
     $('#event-format').value = e.event_format || '';
     $('#event-type').value = e.event_type || 'vendetta';
+    $('#event-hand').value = e.competition_hand || 'right';
+    $('#event-hand').disabled = Boolean(e.tournament_drawn_at);
     $('#event-type').disabled = Boolean(e.tournament_drawn_at);
     $('#event-status').value = e.status;
     $('#event-cover-url').value = e.cover_url || '';
@@ -502,7 +525,7 @@
         title: $('#event-title').value.trim(), slug, event_date: $('#event-date').value,
         start_time: $('#event-start').value || null, end_time: $('#event-end').value || null,
         location_name: $('#event-location').value.trim(), location_detail: $('#event-location-detail').value.trim(),
-        event_format: $('#event-format').value.trim(), event_type: $('#event-type').value, status: $('#event-status').value,
+        event_format: $('#event-format').value.trim(), event_type: $('#event-type').value, competition_hand: $('#event-hand').value === 'left' ? 'left' : 'right', status: $('#event-status').value,
         cover_url: cover, description: $('#event-description').value.trim(),
         is_featured: $('#event-featured').checked, is_published: $('#event-published').checked,
         updated_at: new Date().toISOString()
@@ -590,15 +613,15 @@
     }
   }
 
-  function tournamentBracketFighter(athleteId, source) {
+  function tournamentBracketFighter(athleteId, source, hand = 'right') {
     const athlete = state.athletes.find(row => row.id === athleteId);
     if (athlete) {
-      return `<div class="tournament-bracket-fighter"><img src="${escapeHTML(photoURL(athlete.photo_url))}" alt=""><span><strong>${escapeHTML(athlete.full_name)}</strong>${athlete.ranking_position ? `<small>TOP ${athlete.ranking_position}</small>` : ''}</span></div>`;
+      return `<div class="tournament-bracket-fighter"><img src="${escapeHTML(photoURL(athlete.photo_url))}" alt=""><span><strong>${escapeHTML(athlete.full_name)}</strong>${rankForHand(athlete,hand) ? `<small>TOP ${rankForHand(athlete,hand)}</small>` : ''}</span></div>`;
     }
     return `<div class="tournament-bracket-fighter pending"><span><strong>Por definir</strong><small>${escapeHTML(source || 'Esperando clasificación')}</small></span></div>`;
   }
 
-  function renderTournamentBracketHTML(rows, eventId) {
+  function renderTournamentBracketHTML(rows, eventId, hand = 'right') {
     const visibleRows = rows.filter(row => row.status !== 'cancelled' && row.status !== 'skipped');
     if (!visibleRows.length) return '<div class="help-note">El cuadro todavía no tiene enfrentamientos disponibles.</div>';
     const groups = new Map();
@@ -630,7 +653,7 @@
             ? '<p class="tournament-bracket-condition">Solo se activa si el campeón de perdedores gana la primera gran final.</p>' : '';
           return `<article class="tournament-bracket-match ${match.status}" data-bracket-card="${match.id}">
             <div class="tournament-bracket-match-head"><span>Combate ${match.match_order}</span><small>${statusLabel}</small></div>
-            <div class="tournament-bracket-pair">${tournamentBracketFighter(match.athlete_a_id, match.source_a)}<span>VS</span>${tournamentBracketFighter(match.athlete_b_id, match.source_b)}</div>
+            <div class="tournament-bracket-pair">${tournamentBracketFighter(match.athlete_a_id, match.source_a, hand)}<span>VS</span>${tournamentBracketFighter(match.athlete_b_id, match.source_b, hand)}</div>
             ${result}${conditional}${controls}
           </article>`;
         }).join('')}
@@ -648,7 +671,7 @@
         : '';
       return;
     }
-    workspace.innerHTML = renderTournamentBracketHTML(rows, event.id);
+    workspace.innerHTML = renderTournamentBracketHTML(rows, event.id, event.competition_hand === 'left' ? 'left' : 'right');
     $$('[data-save-bracket-match]', workspace).forEach(button => button.addEventListener('click', () => saveTournamentBracketResult(button.dataset.saveBracketMatch, event.id, button)));
     $('#reset-tournament-bracket', workspace)?.addEventListener('click', () => resetTournamentBracket(event.id));
   }
@@ -703,11 +726,12 @@
   }
 
   function matchFormHTML() {
-    const athleteOptions = state.athletes.map(a => `<option value="${a.id}">${escapeHTML(a.full_name)}${a.ranking_position?` · #${a.ranking_position}`:''}</option>`).join('');
+    const athleteOptions = state.athletes.map(a => `<option value="${a.id}">${escapeHTML(a.full_name)}${a.ranking_position?` · D#${a.ranking_position}`:''}${a.ranking_position_left?` · I#${a.ranking_position_left}`:''}</option>`).join('');
     const eventOptions = state.events.filter(e => e.event_type !== 'tournament' || e.id === state.editingMatch?.event_id).map(e => `<option value="${e.id}">${escapeHTML(e.title)} · ${dateLabel(e.event_date)}</option>`).join('');
     return `<section class="form-card"><h3 id="match-form-title">Registrar combate</h3><p class="form-intro">Este formulario registra vendettas. Un resultado definitivo también puede cambiar el ranking: si gana el atleta con peor posición, intercambia el puesto con su rival; si gana alguien sin TOP frente a un rankeado, ocupa su puesto y el rival baja una posición.</p>
       <form id="match-form"><input type="hidden" id="match-id"><div class="form-grid">
         <label class="field full-span">Evento (opcional)<select id="match-event"><option value="">Sin evento asociado</option>${eventOptions}</select></label>
+        <label class="field">Mano disputada<select id="match-hand"><option value="right">Derecha</option><option value="left">Izquierda</option></select></label>
         <label class="field">Atleta A<select id="match-a" required><option value="">Seleccionar atleta</option>${athleteOptions}</select></label>
         <label class="field">Atleta B<select id="match-b"><option value="">Rival externo / no registrado</option>${athleteOptions}</select></label>
         <label class="field full-span" id="external-opponent-field">Nombre del rival externo<input id="match-opponent" maxlength="80" placeholder="Nombre del rival"></label>
@@ -741,10 +765,10 @@
         : m.vendetta_rank_applied_at
           ? `<div class="row-actions"><button class="icon-action" data-edit-match="${m.id}" aria-label="Editar datos secundarios del combate"><i class="ri-edit-line"></i></button><span class="status-chip complete">Ranking aplicado</span></div>`
           : `<div class="row-actions"><button class="icon-action" data-edit-match="${m.id}" aria-label="Editar combate"><i class="ri-edit-line"></i></button><button class="icon-action delete" data-delete-match="${m.id}" aria-label="Eliminar combate"><i class="ri-delete-bin-line"></i></button></div>`;
-      return `<tr><td>${dateLabel(m.match_date)}</td><td><strong>${escapeHTML(a)} vs ${escapeHTML(b)}</strong></td><td>${score}</td><td>${escapeHTML(eventById.get(m.event_id)?.title || '—')}</td><td>${escapeHTML(m.match_label || `Ronda ${m.round_number || 1}`)}</td><td>${escapeHTML(winner)}</td><td>${actions}</td></tr>`;
+      return `<tr><td>${dateLabel(m.match_date)}</td><td>${m.hand_side === 'left' ? 'Izquierda' : 'Derecha'}</td><td><strong>${escapeHTML(a)} vs ${escapeHTML(b)}</strong></td><td>${score}</td><td>${escapeHTML(eventById.get(m.event_id)?.title || '—')}</td><td>${escapeHTML(m.match_label || `Ronda ${m.round_number || 1}`)}</td><td>${escapeHTML(winner)}</td><td>${actions}</td></tr>`;
     }).join('');
-    $('#view-matches').innerHTML = `<div class="content-heading"><div><h2 class="section-title">Combates y resultados</h2><p>El historial administrativo incluye vendettas y combates de torneos; los perfiles cuentan únicamente vendettas.</p></div><button id="new-match" class="button primary"><i class="ri-add-line"></i> Registrar combate</button></div>
-      <div class="management-layout"><section class="panel-card"><div class="panel-heading"><h3>Historial (${state.matches.length})</h3></div><div class="table-wrap"><table><thead><tr><th>Fecha</th><th>Enfrentamiento</th><th>Marcador</th><th>Evento</th><th>Fase</th><th>Ganador</th><th>Acciones</th></tr></thead><tbody>${rows || `<tr><td colspan="7"><div class="empty-state">Todavía no hay combates.</div></td></tr>`}</tbody></table></div></section>${matchFormHTML()}</div>`;
+    $('#view-matches').innerHTML = `<div class="content-heading"><div><h2 class="section-title">Combates y resultados</h2><p>Cada vendetta se registra con mano derecha o izquierda y afecta únicamente el TOP de esa mano. Los torneos también quedan separados por mano.</p></div><button id="new-match" class="button primary"><i class="ri-add-line"></i> Registrar combate</button></div>
+      <div class="management-layout"><section class="panel-card"><div class="panel-heading"><h3>Historial (${state.matches.length})</h3></div><div class="table-wrap"><table><thead><tr><th>Fecha</th><th>Mano</th><th>Enfrentamiento</th><th>Marcador</th><th>Evento</th><th>Fase</th><th>Ganador</th><th>Acciones</th></tr></thead><tbody>${rows || `<tr><td colspan="8"><div class="empty-state">Todavía no hay combates.</div></td></tr>`}</tbody></table></div></section>${matchFormHTML()}</div>`;
     $('#new-match').addEventListener('click', resetMatchForm);
     $('#match-reset').addEventListener('click', resetMatchForm);
     $('#match-b').addEventListener('change', updateOpponentField);
@@ -766,8 +790,9 @@
     $('#match-form-title').textContent = 'Registrar combate';
     $('#match-label').value = 'Vendetta';
     $('#match-round').value = 1;
+    $('#match-hand').value = 'right';
     $('#match-published').checked = true;
-    ['#match-event','#match-a','#match-b','#match-winner'].forEach(selector => { const field = $(selector); if (field) field.disabled = false; });
+    ['#match-event','#match-hand','#match-a','#match-b','#match-winner'].forEach(selector => { const field = $(selector); if (field) field.disabled = false; });
     $('#match-form').querySelector('.hint.rank-lock-note')?.remove();
     state.editingMatch = null;
     updateOpponentField();
@@ -780,6 +805,7 @@
     $('#match-form-title').textContent = 'Editar combate';
     $('#match-id').value = m.id;
     $('#match-event').value = m.event_id || '';
+    $('#match-hand').value = m.hand_side || 'right';
     $('#match-a').value = m.athlete_a_id;
     $('#match-b').value = m.athlete_b_id || '';
     $('#match-opponent').value = m.opponent_name || '';
@@ -792,11 +818,11 @@
     $('#match-notes').value = m.notes || '';
     $('#match-published').checked = m.is_published;
     const rankLocked = Boolean(m.vendetta_rank_applied_at);
-    ['#match-event','#match-a','#match-b','#match-winner'].forEach(selector => { const field = $(selector); if (field) field.disabled = rankLocked; });
+    ['#match-event','#match-hand','#match-a','#match-b','#match-winner'].forEach(selector => { const field = $(selector); if (field) field.disabled = rankLocked; });
     if (rankLocked) {
       const note = document.createElement('p');
       note.className = 'hint rank-lock-note';
-      note.textContent = 'Este resultado ya modificó el ranking. No se pueden cambiar atletas, evento ni ganador; solo datos secundarios como fecha, marcador y notas.';
+      note.textContent = 'Este resultado ya modificó el ranking de su mano. No se pueden cambiar mano, atletas, evento ni ganador; solo datos secundarios como fecha, marcador y notas.';
       $('#match-form').querySelector('.form-intro')?.insertAdjacentElement('afterend', note);
     }
     updateOpponentField();
@@ -815,6 +841,7 @@
       if ((scoreA === null) !== (scoreB === null)) throw new Error('Completa ambos marcadores o deja los dos vacíos.');
       const payload = {
         event_id: $('#match-event').value || null,
+        hand_side: $('#match-hand').value === 'left' ? 'left' : 'right',
         athlete_a_id: $('#match-a').value,
         athlete_b_id: athleteB,
         opponent_name: athleteB ? null : $('#match-opponent').value.trim(),

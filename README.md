@@ -42,3 +42,8 @@ Esto evita que una edición vuelva a aplicar o deshaga accidentalmente los puest
 Esta versión mantiene un único contenedor `<main id="aq-profile-live">` durante toda la vida de la página. La ficha del atleta se renderiza en ese contenedor y las consultas posteriores de récord/historial ya no pueden reemplazarla completa cuando fallan. Los errores secundarios se muestran dentro de la sección de historial.
 
 **No requiere una nueva migración SQL.** Conserva las migraciones anteriores ya aplicadas en Supabase. Para actualizar, sustituye los archivos locales por los de este ZIP, conserva `.git` y prueba `perfil.html?slug=william` antes de publicar.
+
+
+## Sistema de doble mano (mano derecha e izquierda)
+
+Antes de desplegar la versión que incorpora ambos rankings, ejecuta una sola vez `supabase/two-hand-system-upgrade.sql` en Supabase SQL Editor. La mano derecha conserva la columna `ranking_position` y todos los puestos/resultados históricos se interpretan como mano derecha. La mano izquierda utiliza `ranking_position_left` y comienza sin posiciones: no se copian ni duplican los TOP existentes. En cada vendetta se elige la mano del combate; cada torneo usa una única mano seleccionada al crearlo. Los récords, historiales y cambios de ranking se calculan por separado. `athlete_records` conserva el récord derecho por compatibilidad y `athlete_hand_records` devuelve una fila por atleta y mano.

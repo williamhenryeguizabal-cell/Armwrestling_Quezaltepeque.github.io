@@ -162,3 +162,14 @@
     max-width:100%;
   }
 }
+
+/* Separación visual y selectores independientes para ranking por mano. */
+.aq-hand-switch{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:0 0 16px}
+.aq-hand-switch button{appearance:none;border:1px solid #294866;border-radius:999px;background:#101e30;color:#aac3dc;padding:9px 16px;font:700 11px Montserrat,sans-serif;cursor:pointer;transition:background .18s,border-color .18s,color .18s}
+.aq-hand-switch button:hover,.aq-hand-switch button.active{background:#164777;border-color:#438fd0;color:#fff}
+.container-top-texto{flex-wrap:wrap}
+.aq-home-hand-switch{flex-basis:100%;justify-content:center;margin:0 0 10px}
+.aq-empty-ranking{grid-column:1/-1;padding:28px 18px;border:1px dashed #304967;border-radius:13px;color:#a7bdd3;text-align:center;background:rgba(18,36,57,.65);font-size:13px}
+.aq-profile-hand-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.aq-match-hand{color:#8fcaff;font-size:9px;font-weight:800;letter-spacing:.65px}
+@media(max-width:760px){.aq-profile-hand-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.aq-hand-switch{justify-content:center}}

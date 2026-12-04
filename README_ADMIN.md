@@ -93,7 +93,8 @@ En **Datos del club → Exportar respaldo JSON** puedes descargar atletas, event
 - `event_participants`: atletas inscritos en cada torneo, posición aleatoria y pase directo cuando el grupo es impar.
 - `tournament_bracket_matches`: estructura de ambas llaves, fuentes de cada enfrentamiento, avances, resultados y estado de la gran final.
 - `club_settings`: único registro de información general y textos principales de Inicio, Nosotros y Contacto.
-- `athlete_records`: vista que calcula victorias, derrotas y empates a partir de `matches`.
+- `athlete_records`: vista de compatibilidad para el récord de mano derecha.
+- `athlete_hand_records`: vista con una fila por atleta y mano (derecha/izquierda), sin mezclar victorias, derrotas ni empates.
 - Storage `aq-media`: fotografías públicas; lectura de archivos mediante URL pública y escritura reservada al UID propietario.
 
 Los visitantes pueden leer únicamente atletas activos/publicados, eventos y combates publicados, además de los datos públicos del club. Solamente el UID propietario puede insertar, actualizar o eliminar registros y subir, actualizar o borrar fotografías.
@@ -134,3 +135,8 @@ Los resultados que ya tenían ganador antes de instalar esta migración no se
 reprocesan retroactivamente. Una vez aplicado el efecto de una vendetta, el
 panel bloquea cambiar atletas, evento o ganador y no permite borrar ese combate;
 fecha, marcador, notas y visibilidad siguen siendo editables.
+
+
+## Soporte de mano derecha e izquierda
+
+La actualización `supabase/two-hand-system-upgrade.sql` añade ranking independiente por mano. Ejecutarla una sola vez en Supabase SQL Editor antes de desplegar esta versión. Los resultados antiguos se clasifican como mano derecha; la mano izquierda inicia sin posiciones hasta que se administren o se dispute un torneo de izquierda.

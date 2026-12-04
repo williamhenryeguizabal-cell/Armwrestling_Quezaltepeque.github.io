@@ -96,64 +96,94 @@
     if (metaDesc && s.public_description) metaDesc.content = s.public_description;
   }
 
-  function athleteCard(athlete) {
-    const rank = athlete.ranking_position ? `${athlete.ranking_position}°` : 'SIN TOP';
+  function athleteRank(athlete, hand = 'right') {
+    const value = hand === 'left' ? athlete.ranking_position_left : athlete.ranking_position;
+    return Number.isInteger(Number(value)) && Number(value) > 0 ? Number(value) : null;
+  }
+
+  function athleteCard(athlete, hand = 'right') {
+    const position = athleteRank(athlete, hand);
+    const rank = position ? `${position}°` : 'SIN TOP';
     const weight = athlete.weight_kg !== null && athlete.weight_kg !== undefined ? `${athlete.weight_kg}kg` : 'No registrado';
     return `<article class="top-1 fade-in"><div class="numero-top">${esc(rank)}</div><img src="${esc(athletePhoto(athlete))}" onerror="this.onerror=null;this.src='/fotos/logo1x1.webp'" alt="${esc(athlete.full_name)}, atleta de Armwrestling Quezaltepeque" loading="lazy" decoding="async"><h2>${esc(athlete.full_name)}</h2><p>Peso: <span>${esc(weight)}</span></p><a href="${esc(profilePath(athlete))}" class="btn-detalles">Ver detalles</a></article>`;
   }
 
   async function loadAthletes() {
-    const data = await rows(db.from('athletes').select('*').eq('is_active',true).eq('is_published',true).order('ranking_position',{ascending:true,nullsFirst:false}).order('full_name'));
-    let records = [];
-    try {
-      records = await rows(db.from('athlete_records').select('*'));
-    } catch (error) {
-      // A missing/old statistics view must not prevent profile or ranking cards from loading.
-      say(`No se pudieron cargar los récords; se mostrarán temporalmente en cero. ${error?.message || ''}`);
-    }
-    const recordMap = new Map(records.map(record => [record.athlete_id,record]));
-    return data.map(athlete => ({ ...athlete, record: recordMap.get(athlete.id) || {wins:0,losses:0,draws:0,total:0} }));
+    // Rankings are loaded from the athlete row. Per-hand records are calculated
+    // from hand_side in renderProfile; do not read the legacy combined view.
+    return rows(db.from('athletes').select('*')
+      .eq('is_active',true)
+      .eq('is_published',true)
+      .order('ranking_position',{ascending:true,nullsFirst:false})
+      .order('full_name'));
   }
 
   async function renderRankings(athletes) {
-    if (!athletes.length) return; // keep the existing HTML until the first data import.
+    if (!athletes.length) return;
     const path = location.pathname.toLowerCase();
-    if (path.endsWith('/3top.html') || path.endsWith('/3top')) {
+    const isRankingPage = path.endsWith('/3top.html') || path.endsWith('/3top');
+    const isHomePage = path.endsWith('/index.html') || path.endsWith('/') || path === '';
+
+    if (isRankingPage) {
       const container = $('.inicio-tops .container-tops');
       if (!container) return;
-      container.innerHTML = athletes.map(athleteCard).join('');
-      // Dynamic cards are inserted after index.js initializes its IntersectionObserver.
-      // Reveal them explicitly so the js-ready fade-in CSS cannot leave them invisible.
-      $$('.fade-in', container).forEach(card => card.classList.add('visible'));
       const count = $('#ranking-count');
-      if (count) count.textContent = `${athletes.length} atletas registrados`;
       const search = $('#athlete-search');
-      if (search && count) {
-        search.addEventListener('input', () => {
-          const query = search.value.trim().toLocaleLowerCase('es');
-          let visible = 0;
-          $$('.top-1',container).forEach(card => { const match = card.textContent.toLocaleLowerCase('es').includes(query); card.hidden = !match; if(match) visible++; });
-          count.textContent = `${visible} ${visible===1?'atleta encontrado':'atletas encontrados'}`;
+      let selectedHand = 'right';
+      const render = () => {
+        const ranked = athletes
+          .filter(athlete => athleteRank(athlete, selectedHand) !== null)
+          .sort((a,b) => athleteRank(a, selectedHand) - athleteRank(b, selectedHand));
+        container.innerHTML = ranked.length
+          ? ranked.map(athlete => athleteCard(athlete, selectedHand)).join('')
+          : `<div class="aq-empty-ranking">Todavía no hay posiciones asignadas para la mano ${selectedHand === 'right' ? 'derecha' : 'izquierda'}.</div>`;
+        $$('.fade-in', container).forEach(card => card.classList.add('visible'));
+        const query = (search?.value || '').trim().toLocaleLowerCase('es');
+        let visible = 0;
+        $$('.top-1', container).forEach(card => {
+          const match = card.textContent.toLocaleLowerCase('es').includes(query);
+          card.hidden = !match;
+          if (match) visible++;
         });
-      }
+        if (count) count.textContent = query
+          ? `${visible} ${visible === 1 ? 'atleta encontrado' : 'atletas encontrados'}`
+          : `${ranked.length} atletas con ranking de mano ${selectedHand === 'right' ? 'derecha' : 'izquierda'}`;
+        $$('#ranking-hand-switch [data-ranking-hand]').forEach(button => {
+          button.classList.toggle('active', button.dataset.rankingHand === selectedHand);
+          button.setAttribute('aria-pressed', String(button.dataset.rankingHand === selectedHand));
+        });
+      };
+      $$('#ranking-hand-switch [data-ranking-hand]').forEach(button => button.addEventListener('click', () => {
+        selectedHand = button.dataset.rankingHand === 'left' ? 'left' : 'right';
+        render();
+      }));
+      if (search) search.addEventListener('input', render);
+      render();
     }
-    if (path.endsWith('/index.html') || path.endsWith('/') || path === '') {
-      const container = $('.inicio-tops .container-tops');
-      if (container) {
-        const topFive = athletes
-          .filter(athlete => Number.isInteger(Number(athlete.ranking_position)) && Number(athlete.ranking_position) > 0)
-          .sort((a, b) => Number(a.ranking_position) - Number(b.ranking_position))
-          .slice(0, 5);
 
-        // If the database has not assigned positions yet, retain the hand-authored
-        // fallback instead of replacing it with an empty container.
-        if (topFive.length) {
-          container.innerHTML = topFive.map(athleteCard).join('');
-          // index.js observes only elements present during its initial pass.
-          // These cards are inserted later, so reveal them explicitly.
-          $$('.fade-in', container).forEach(card => card.classList.add('visible'));
-        }
-      }
+    if (isHomePage) {
+      const container = $('.inicio-tops .container-tops');
+      if (!container) return;
+      let selectedHand = 'right';
+      const render = () => {
+        const topFive = athletes
+          .filter(athlete => athleteRank(athlete, selectedHand) !== null)
+          .sort((a,b) => athleteRank(a, selectedHand) - athleteRank(b, selectedHand))
+          .slice(0,5);
+        container.innerHTML = topFive.length
+          ? topFive.map(athlete => athleteCard(athlete, selectedHand)).join('')
+          : `<div class="aq-empty-ranking">Todavía no hay un TOP de mano ${selectedHand === 'right' ? 'derecha' : 'izquierda'}.</div>`;
+        $$('.fade-in', container).forEach(card => card.classList.add('visible'));
+        $$('#home-ranking-hand-switch [data-ranking-hand]').forEach(button => {
+          button.classList.toggle('active', button.dataset.rankingHand === selectedHand);
+          button.setAttribute('aria-pressed', String(button.dataset.rankingHand === selectedHand));
+        });
+      };
+      $$('#home-ranking-hand-switch [data-ranking-hand]').forEach(button => button.addEventListener('click', () => {
+        selectedHand = button.dataset.rankingHand === 'left' ? 'left' : 'right';
+        render();
+      }));
+      render();
     }
   }
 
@@ -238,14 +268,15 @@
     root.dataset.profileState = 'loaded';
     root.innerHTML = `
       <div class="aq-profile-head"><div class="aq-profile-copy"><span class="aq-eyebrow">PERFIL DE ATLETA · ARMWRESTLING QUEZALTEPEQUE</span><h1>${esc(athlete.full_name || 'Atleta')}</h1><p>${esc(athlete.country || 'El Salvador')} · ${athlete.style ? esc(athlete.style) : 'Estilo no registrado'}</p>
-        <div class="aq-profile-grid"><div><small>RANKING</small><strong>${athlete.ranking_position ? `#${esc(athlete.ranking_position)}` : 'Sin ranking'}</strong></div><div><small>RÉCORD DE VENDETTAS</small><strong id="aq-profile-record">Cargando…</strong></div><div><small>VICTORIAS</small><strong id="aq-profile-win-percent">—</strong></div></div>
+        <div class="aq-profile-grid aq-profile-hand-grid"><div><small>TOP · DERECHA</small><strong>${athleteRank(athlete,'right') ? `#${athleteRank(athlete,'right')}` : 'Sin TOP'}</strong></div><div><small>RÉCORD · DERECHA</small><strong id="aq-profile-record-right">Cargando…</strong></div><div><small>VICTORIAS · DERECHA</small><strong id="aq-profile-win-percent-right">—</strong></div><div><small>TOP · IZQUIERDA</small><strong>${athleteRank(athlete,'left') ? `#${athleteRank(athlete,'left')}` : 'Sin TOP'}</strong></div><div><small>RÉCORD · IZQUIERDA</small><strong id="aq-profile-record-left">Cargando…</strong></div><div><small>VICTORIAS · IZQUIERDA</small><strong id="aq-profile-win-percent-left">—</strong></div></div>
       </div><img class="aq-profile-photo" src="${esc(athletePhoto(athlete))}" onerror="this.onerror=null;this.src='/fotos/logo1x1.webp'" alt="${esc(athlete.full_name || 'Atleta')}" decoding="async"></div>
       <div class="aq-profile-body"><section class="aq-profile-card"><h2>Datos deportivos</h2><div class="aq-facts"><div><span>Peso</span><strong>${athlete.weight_kg??'—'}${athlete.weight_kg?' kg':''}</strong></div><div><span>Altura</span><strong>${athlete.height_cm??'—'}${athlete.height_cm?' cm':''}</strong></div><div><span>Edad</span><strong>${athlete.age??'—'}${athlete.age?' años':''}</strong></div><div><span>Mano dominante</span><strong>${esc(athlete.dominant_hand||'—')}</strong></div></div>${athlete.bio?`<p class="aq-bio">${esc(athlete.bio)}</p>`:''}${athlete.achievements?`<div class="aq-achievements"><h3>Logros</h3><p>${esc(athlete.achievements).replace(/\n/g,'<br>')}</p></div>`:''}</section>
       ${strengthCards?`<section class="aq-profile-card"><h2>Indicadores deportivos</h2><div class="aq-stat-grid">${strengthCards}</div><p class="aq-disclaimer">Indicadores informativos registrados por la administración del club.</p></section>`:''}
-      <section class="aq-profile-card"><h2>Historial de vendettas</h2><div id="aq-profile-history-content"><p class="aq-empty" role="status">Cargando historial de vendettas…</p></div></section></div>`;
+      <section class="aq-profile-card aq-profile-history-card"><h2>Historial · Mano derecha</h2><div id="aq-profile-history-right"><p class="aq-empty" role="status">Cargando historial de mano derecha…</p></div></section>
+      <section class="aq-profile-card aq-profile-history-card"><h2>Historial · Mano izquierda</h2><div id="aq-profile-history-left"><p class="aq-empty" role="status">Cargando historial de mano izquierda…</p></div></section></div>`;
 
-    // El récord y el historial son módulos independientes. Un error al renderizar
-    // rivales o la tabla jamás debe borrar un récord que ya se calculó.
+    // Both hands share the athlete's match source but are calculated and displayed
+    // independently. Older rows without hand_side are treated as right-hand matches.
     let matches;
     try {
       matches = await withTimeout(rows(db.from('matches').select('*')
@@ -256,37 +287,23 @@
         9000,
         'La consulta del historial tardó demasiado.');
     } catch (error) {
-      const message = `No se pudo consultar el historial de vendettas. ${error?.code ? `Código ${error.code}. ` : ''}${error?.message || 'Comprueba los permisos de lectura y las columnas de Supabase.'}`;
+      const message = `No se pudieron consultar las vendettas. ${error?.code ? `Código ${error.code}. ` : ''}${error?.message || 'Comprueba los permisos de lectura y la migración de manos en Supabase.'}`;
       say(message);
-      const recordNode = $('#aq-profile-record', root);
-      if (recordNode) recordNode.textContent = 'No disponible';
-      const percentNode = $('#aq-profile-win-percent', root);
-      if (percentNode) percentNode.textContent = '—';
-      const historyNode = $('#aq-profile-history-content', root);
-      if (historyNode) historyNode.innerHTML = `<p class="aq-empty" role="alert">${esc(message)}</p>`;
+      for (const hand of ['right','left']) {
+        const recordNode = $(`#aq-profile-record-${hand}`, root);
+        if (recordNode) recordNode.textContent = 'No disponible';
+        const percentNode = $(`#aq-profile-win-percent-${hand}`, root);
+        if (percentNode) percentNode.textContent = '—';
+        const historyNode = $(`#aq-profile-history-${hand}`, root);
+        if (historyNode) historyNode.innerHTML = `<p class="aq-empty" role="alert">${esc(message)}</p>`;
+      }
       return;
     }
 
-    const record = matches.reduce((acc, match) => {
-      if (!match.winner_side) return acc;
-      acc.total += 1;
-      if (match.winner_side === 'draw') acc.draws += 1;
-      else {
-        const isA = match.athlete_a_id === athlete.id;
-        const isWinner = (isA && match.winner_side === 'a') || (!isA && match.winner_side === 'b');
-        if (isWinner) acc.wins += 1;
-        else acc.losses += 1;
-      }
-      return acc;
-    }, {wins:0,losses:0,draws:0,total:0});
-
-    const recordNode = $('#aq-profile-record', root);
-    if (recordNode) recordNode.textContent = `${record.wins}-${record.losses}${record.draws ? `-${record.draws}` : ''}`;
-    const percentNode = $('#aq-profile-win-percent', root);
-    if (percentNode) percentNode.textContent = `${record.total ? Math.round(record.wins / record.total * 100) : 0}%`;
-
-    // La consulta de nombres de rivales es opcional: si falla, conserva el
-    // historial y utiliza un nombre genérico en las filas correspondientes.
+    const handMatches = {
+      right: matches.filter(match => !match.hand_side || match.hand_side === 'right'),
+      left: matches.filter(match => match.hand_side === 'left')
+    };
     const otherIds = [...new Set(matches.map(m => m.athlete_a_id === athlete.id ? m.athlete_b_id : m.athlete_a_id).filter(Boolean))];
     let otherAthletes = [];
     let opponentWarning = '';
@@ -303,12 +320,28 @@
       }
     }
 
-    try {
-      const otherMap = new Map(otherAthletes.map(a => [a.id,a]));
-      // Keep history as an ARRAY. The previous version joined it to a string
-      // and then called .join() a second time, throwing:
-      // "history.join is not a function" and resetting the record labels.
-      const historyRows = matches.map(match => {
+    const otherMap = new Map(otherAthletes.map(a => [a.id,a]));
+    for (const hand of ['right','left']) {
+      const handRows = handMatches[hand];
+      const record = handRows.reduce((acc, match) => {
+        if (!match.winner_side) return acc;
+        acc.total += 1;
+        if (match.winner_side === 'draw') acc.draws += 1;
+        else {
+          const isA = match.athlete_a_id === athlete.id;
+          const isWinner = (isA && match.winner_side === 'a') || (!isA && match.winner_side === 'b');
+          if (isWinner) acc.wins += 1;
+          else acc.losses += 1;
+        }
+        return acc;
+      }, {wins:0,losses:0,draws:0,total:0});
+
+      const recordNode = $(`#aq-profile-record-${hand}`, root);
+      if (recordNode) recordNode.textContent = `${record.wins}-${record.losses}${record.draws ? `-${record.draws}` : ''}`;
+      const percentNode = $(`#aq-profile-win-percent-${hand}`, root);
+      if (percentNode) percentNode.textContent = `${record.total ? Math.round(record.wins / record.total * 100) : 0}%`;
+
+      const historyRows = handRows.map(match => {
         const isA = match.athlete_a_id === athlete.id;
         const opponentId = isA ? match.athlete_b_id : match.athlete_a_id;
         const opponent = opponentId ? otherMap.get(opponentId)?.full_name || 'Atleta' : match.opponent_name || 'Rival';
@@ -320,15 +353,9 @@
       });
       const historyMarkup = historyRows.length
         ? `<div class="aq-history-wrap"><table><thead><tr><th>Rival</th><th>Resultado</th><th>Marcador</th><th>Fecha</th></tr></thead><tbody>${historyRows.join('')}</tbody></table></div>${opponentWarning ? `<p class="aq-empty">${esc(opponentWarning)}</p>` : ''}`
-        : '<p class="aq-empty">Todavía no hay combates de vendetta registrados.</p>';
-      const historyNode = $('#aq-profile-history-content', root);
+        : `<p class="aq-empty">Todavía no hay vendettas de mano ${hand === 'right' ? 'derecha' : 'izquierda'} registradas.</p>`;
+      const historyNode = $(`#aq-profile-history-${hand}`, root);
       if (historyNode) historyNode.innerHTML = historyMarkup;
-    } catch (error) {
-      const message = `No se pudo mostrar el historial de vendettas. ${error?.message || 'Error al construir la tabla.'}`;
-      say(message);
-      const historyNode = $('#aq-profile-history-content', root);
-      if (historyNode) historyNode.innerHTML = `<p class="aq-empty" role="alert">${esc(message)}</p>`;
-      // Intentionally do not modify the already calculated record or wins.
     }
 
   }
@@ -356,6 +383,8 @@
   }
 
   function renderMatch(match, athleteMap) {
+    const hand = match.hand_side === 'left' ? 'left' : 'right';
+    const handLabel = hand === 'left' ? 'MANO IZQUIERDA' : 'MANO DERECHA';
     const a = athleteMap.get(match.athlete_a_id);
     const b = match.athlete_b_id ? athleteMap.get(match.athlete_b_id) : null;
     const nameA = a?.full_name || 'Atleta';
@@ -365,19 +394,19 @@
     const resultLabel = match.winner_side ? `${winnerName} · ${score}` : score;
     return `<article class="aq-match">
       <div class="aq-match-fighters">
-        ${renderEventFighter(a, nameA, a?.ranking_position ? `TOP ${a.ranking_position}` : 'COMPETIDOR')}
+        ${renderEventFighter(a, nameA, athleteRank(a,hand) ? `TOP ${athleteRank(a,hand)}` : 'COMPETIDOR')}
         <span class="aq-vs">VS</span>
-        ${renderEventFighter(b, nameB, b?.ranking_position ? `TOP ${b.ranking_position}` : (b ? 'COMPETIDOR' : 'INVITADO'))}
+        ${renderEventFighter(b, nameB, athleteRank(b,hand) ? `TOP ${athleteRank(b,hand)}` : (b ? 'COMPETIDOR' : 'INVITADO'))}
       </div>
-      <footer>${esc(resultLabel)}</footer>
+      <footer><span class="aq-match-hand">${handLabel}</span> · ${esc(resultLabel)}</footer>
     </article>`;
   }
 
 
-  function renderBracketFighter(athleteId, source, athleteMap) {
+  function renderBracketFighter(athleteId, source, athleteMap, hand = 'right') {
     const athlete = athleteId ? athleteMap.get(athleteId) : null;
     if (athlete) {
-      const content = `<img src="${esc(athletePhoto(athlete))}" onerror="this.onerror=null;this.src='/fotos/logo1x1.webp'" alt="" loading="lazy" decoding="async"><span><strong>${esc(athlete.full_name)}</strong>${athlete.ranking_position ? `<small>TOP ${athlete.ranking_position}</small>` : ''}</span>`;
+      const content = `<img src="${esc(athletePhoto(athlete))}" onerror="this.onerror=null;this.src='/fotos/logo1x1.webp'" alt="" loading="lazy" decoding="async"><span><strong>${esc(athlete.full_name)}</strong>${athleteRank(athlete,hand) ? `<small>TOP ${athleteRank(athlete,hand)}</small>` : ''}</span>`;
       return athlete.slug
         ? `<a class="aq-bracket-fighter" href="${esc(profilePath(athlete))}">${content}</a>`
         : `<div class="aq-bracket-fighter">${content}</div>`;
@@ -385,7 +414,7 @@
     return `<div class="aq-bracket-fighter is-pending"><span class="aq-bracket-placeholder">Por definir</span><small>${esc(source || 'Esperando clasificación')}</small></div>`;
   }
 
-  function renderPublicDoubleElimination(bracketRows, athleteMap) {
+  function renderPublicDoubleElimination(bracketRows, athleteMap, hand = 'right') {
     const visible = bracketRows.filter(row => row.status !== 'cancelled' && row.status !== 'skipped');
     if (!visible.length) return '<p class="aq-empty">El cuadro todavía no tiene enfrentamientos disponibles.</p>';
     const rounds = new Map();
@@ -405,7 +434,7 @@
                 ? '<footer class="is-conditional">Solo se disputa si el campeón de perdedores gana la primera final</footer>'
                 : `<footer>${match.status === 'ready' ? 'Combate pendiente' : 'Esperando resultados de rondas anteriores'}</footer>`;
           return `<article class="aq-bracket-card ${esc(match.status)}"><div class="aq-bracket-card-head"><strong>Combate ${match.match_order}</strong><span>${match.status === 'completed' ? 'FINALIZADO' : match.status === 'bye' ? 'PASE DIRECTO' : match.status === 'ready' ? 'PENDIENTE' : 'POR DEFINIR'}</span></div>
-            <div class="aq-bracket-pair">${renderBracketFighter(match.athlete_a_id, match.source_a, athleteMap)}<span>VS</span>${renderBracketFighter(match.athlete_b_id, match.source_b, athleteMap)}</div>${result}</article>`;
+            <div class="aq-bracket-pair">${renderBracketFighter(match.athlete_a_id, match.source_a, athleteMap, hand)}<span>VS</span>${renderBracketFighter(match.athlete_b_id, match.source_b, athleteMap, hand)}</div>${result}</article>`;
         }).join('')}</div>
       </section>`).join('');
   }
@@ -459,8 +488,9 @@
         </section>`;
       }
       if (eventBracketRows.length) {
-        const bracketMarkup = renderPublicDoubleElimination(eventBracketRows, athleteMap);
-        return `<section class="aq-tournament-roster"><div class="aq-tournament-heading"><div><span class="aq-eyebrow">TORNEO</span><h3>Cuadro de doble eliminación</h3></div><span class="aq-draw-status is-drawn">Cuadro generado</span></div>
+        const bracketHand = event.competition_hand === 'left' ? 'left' : 'right';
+        const bracketMarkup = renderPublicDoubleElimination(eventBracketRows, athleteMap, bracketHand);
+        return `<section class="aq-tournament-roster"><div class="aq-tournament-heading"><div><span class="aq-eyebrow">TORNEO</span><h3>Cuadro de doble eliminación · ${bracketHand === 'left' ? 'Mano izquierda' : 'Mano derecha'}</h3></div><span class="aq-draw-status is-drawn">Cuadro generado</span></div>
           <p class="aq-draw-note">Cada atleta tiene una oportunidad adicional en la llave de perdedores. Queda eliminado después de su segunda derrota.</p>
           ${bracketMarkup}
           ${event.ranking_applied_at ? '<p class="aq-draw-note">Las posiciones finales de este torneo establecieron el nuevo ranking del club.</p>' : ''}
@@ -501,7 +531,7 @@
         const results = isTournament
           ? renderTournament(event, eventMatches, eventParticipants, bracketsByEvent.get(event.id) || [])
           : `<section class="aq-event-matches"><div class="aq-match-section-heading"><h3>Enfrentamientos</h3><span>${eventMatches.length} ${eventMatches.length===1?'combate':'combates'}</span></div>${eventMatches.length?`<div class="aq-match-grid">${eventMatches.map(match => renderMatch(match,athleteMap)).join('')}</div>`:'<p class="aq-empty">Todavía no hay combates registrados para este evento.</p>'}</section>`;
-        return `<article class="aq-event-card"><div class="aq-event-main ${event.cover_url ? 'has-cover' : 'no-cover'}">${event.cover_url?`<img src="${esc(photo(event.cover_url))}" onerror="this.onerror=null;this.src='/fotos/eventos.webp'" alt="${esc(event.title)}" class="aq-event-cover">`:''}<div><span class="aq-event-state ${event.status}">${stateLabel}</span><span class="aq-event-kind">${isTournament?'TORNEO':'VENDETTA / JORNADA'}</span><h2>${esc(event.title)}</h2><p class="aq-event-date">${dateText(event.event_date)}${times?` · ${esc(times)}`:''}</p><p>${esc(event.description||'')}</p><div class="aq-event-meta"><span><i class="ri-map-pin-line"></i>${esc([event.location_name,event.location_detail].filter(Boolean).join(' · ')||'Lugar por confirmar')}</span><span><i class="ri-trophy-line"></i>${esc(event.event_format||'')}</span></div></div></div>
+        return `<article class="aq-event-card"><div class="aq-event-main ${event.cover_url ? 'has-cover' : 'no-cover'}">${event.cover_url?`<img src="${esc(photo(event.cover_url))}" onerror="this.onerror=null;this.src='/fotos/eventos.webp'" alt="${esc(event.title)}" class="aq-event-cover">`:''}<div><span class="aq-event-state ${event.status}">${stateLabel}</span><span class="aq-event-kind">${isTournament?'TORNEO':'VENDETTA / JORNADA'}${isTournament ? ` · ${event.competition_hand === 'left' ? 'IZQUIERDA' : 'DERECHA'}` : ''}</span><h2>${esc(event.title)}</h2><p class="aq-event-date">${dateText(event.event_date)}${times?` · ${esc(times)}`:''}</p><p>${esc(event.description||'')}</p><div class="aq-event-meta"><span><i class="ri-map-pin-line"></i>${esc([event.location_name,event.location_detail].filter(Boolean).join(' · ')||'Lugar por confirmar')}</span><span><i class="ri-trophy-line"></i>${esc(event.event_format||'')}${!isTournament ? ' · Mano indicada en cada combate' : ''}</span></div></div></div>
         ${results}</article>`;
       }).join('')}`;
     $('.eventos-hero')?.setAttribute('hidden','');

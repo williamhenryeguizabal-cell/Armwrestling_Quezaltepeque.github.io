@@ -83,6 +83,10 @@
 
     <section class="inicio-tops" id="top">
         <div class="ranking-tools">
+            <div class="aq-hand-switch" id="ranking-hand-switch" aria-label="Seleccionar mano del ranking">
+                <button type="button" class="active" data-ranking-hand="right" aria-pressed="true">Mano derecha</button>
+                <button type="button" data-ranking-hand="left" aria-pressed="false">Mano izquierda</button>
+            </div>
             <label for="athlete-search">Buscar atleta</label>
             <div class="ranking-search-wrap">
                 <i class="ri-search-line" aria-hidden="true"></i>
@@ -305,7 +309,7 @@
 
     <script src="supabase-config.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="aq-public.js?v=20261204-mobile-history-header-v7" defer></script>
+    <script src="aq-public.js?v=20261204-two-hands-v9" defer></script>
 </body>
 
 </html>
